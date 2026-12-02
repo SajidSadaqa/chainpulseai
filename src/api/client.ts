@@ -335,7 +335,6 @@ export async function searchBlockchainTransaction(
     setTimeout(() => {
       const trimmed = rawHash.trim();
 
-      // 1. Unsupported network check
       if (networkId === 'unsupported') {
         resolve({
           tx: null,
@@ -347,7 +346,6 @@ export async function searchBlockchainTransaction(
         return;
       }
 
-      // 2. Hash format validation
       const isEthFormat = /^0x[a-fA-F0-9]{64}$/.test(trimmed);
       const isBtcFormat = /^[a-fA-F0-9]{64}$/.test(trimmed);
 
@@ -366,7 +364,6 @@ export async function searchBlockchainTransaction(
         return;
       }
 
-      // 3. Normalized backend/provider RPC error
       if (trimmed.toLowerCase() === SAMPLE_PROVIDER_ERROR_HASH) {
         resolve({
           tx: null,
@@ -378,7 +375,6 @@ export async function searchBlockchainTransaction(
         return;
       }
 
-      // 4. Lookup known public transaction
       const found = PUBLIC_TRANSACTIONS[trimmed.toLowerCase()];
       if (!found) {
         resolve({
@@ -399,4 +395,215 @@ export async function searchBlockchainTransaction(
       });
     }, 300);
   });
+}
+
+// ============================================================================
+// WEEK 7: Experimental ML Trend UI & Big Data Lab Benchmark Types/Data
+// ============================================================================
+
+export type MlTrendDirection = 'UP' | 'SIDEWAYS' | 'DOWN';
+
+export interface MlModelMetadata {
+  modelVersion: string;
+  evaluatedAtUtc: string;
+  evaluationMetricLabel: string;
+  evaluationMetricValue: string;
+  validationWindow: string;
+  featureSetSummary: string;
+}
+
+export interface MlPredictionResult {
+  symbol: string;
+  assetName: string;
+  predictedDirection: MlTrendDirection;
+  confidencePercent: number;
+  classProbabilities: {
+    up: number;
+    sideways: number;
+    down: number;
+  };
+  horizonLabel: string;
+  experimentalBadge: string;
+  metadata: MlModelMetadata;
+}
+
+export interface MlPredictionResponse {
+  prediction: MlPredictionResult | null;
+  unavailableReason: string | null;
+  fallbackMarketContext: {
+    spotPriceUsd: number;
+    change24hPercent: number;
+    volatility14dPercent: number;
+  };
+}
+
+export interface BigDataBenchmarkRow {
+  id: string;
+  metricName: string;
+  unit: string;
+  csvValue: number;
+  parquetPySparkValue: number;
+  labNote: string;
+}
+
+export interface BigDataBenchmarkReport {
+  title: string;
+  datasetDescription: string;
+  benchmarkedBy: string;
+  reportDateUtc: string;
+  rows: BigDataBenchmarkRow[];
+}
+
+const ML_PREDICTION_FIXTURES: Record<string, MlPredictionResult> = {
+  BTC: {
+    symbol: 'BTC',
+    assetName: 'Bitcoin',
+    predictedDirection: 'UP',
+    confidencePercent: 72,
+    classProbabilities: { up: 72, sideways: 19, down: 9 },
+    horizonLabel: 'Next 24h Regime Classification (Experimental)',
+    experimentalBadge: 'EXPERIMENTAL OUTPUT — NOT FINANCIAL ADVICE',
+    metadata: {
+      modelVersion: 'chainpulse-regime-xgb-v0.4.2-exp',
+      evaluatedAtUtc: '2026-12-02 10:00:00 UTC',
+      evaluationMetricLabel: 'Out-of-Sample Macro F1 / Directional Accuracy',
+      evaluationMetricValue: 'Macro F1: 0.68 | Accuracy: 71.4%',
+      validationWindow: '90-Day Rolling Walk-Forward Split',
+      featureSetSummary: 'SMA-7/30 spread, 14d rolling volatility, 24h volume delta',
+    },
+  },
+  ETH: {
+    symbol: 'ETH',
+    assetName: 'Ethereum',
+    predictedDirection: 'SIDEWAYS',
+    confidencePercent: 64,
+    classProbabilities: { up: 21, sideways: 64, down: 15 },
+    horizonLabel: 'Next 24h Regime Classification (Experimental)',
+    experimentalBadge: 'EXPERIMENTAL OUTPUT — NOT FINANCIAL ADVICE',
+    metadata: {
+      modelVersion: 'chainpulse-regime-xgb-v0.4.2-exp',
+      evaluatedAtUtc: '2026-12-02 10:00:00 UTC',
+      evaluationMetricLabel: 'Out-of-Sample Macro F1 / Directional Accuracy',
+      evaluationMetricValue: 'Macro F1: 0.65 | Accuracy: 67.8%',
+      validationWindow: '90-Day Rolling Walk-Forward Split',
+      featureSetSummary: 'SMA-7/30 spread, 14d rolling volatility, 24h volume delta',
+    },
+  },
+  SOL: {
+    symbol: 'SOL',
+    assetName: 'Solana',
+    predictedDirection: 'UP',
+    confidencePercent: 69,
+    classProbabilities: { up: 69, sideways: 20, down: 11 },
+    horizonLabel: 'Next 24h Regime Classification (Experimental)',
+    experimentalBadge: 'EXPERIMENTAL OUTPUT — NOT FINANCIAL ADVICE',
+    metadata: {
+      modelVersion: 'chainpulse-regime-xgb-v0.4.2-exp',
+      evaluatedAtUtc: '2026-12-02 10:00:00 UTC',
+      evaluationMetricLabel: 'Out-of-Sample Macro F1 / Directional Accuracy',
+      evaluationMetricValue: 'Macro F1: 0.66 | Accuracy: 69.2%',
+      validationWindow: '90-Day Rolling Walk-Forward Split',
+      featureSetSummary: 'SMA-7/30 spread, 14d rolling volatility, 24h volume delta',
+    },
+  },
+  AVAX: {
+    symbol: 'AVAX',
+    assetName: 'Avalanche',
+    predictedDirection: 'DOWN',
+    confidencePercent: 61,
+    classProbabilities: { up: 16, sideways: 23, down: 61 },
+    horizonLabel: 'Next 24h Regime Classification (Experimental)',
+    experimentalBadge: 'EXPERIMENTAL OUTPUT — NOT FINANCIAL ADVICE',
+    metadata: {
+      modelVersion: 'chainpulse-regime-xgb-v0.4.2-exp',
+      evaluatedAtUtc: '2026-12-02 10:00:00 UTC',
+      evaluationMetricLabel: 'Out-of-Sample Macro F1 / Directional Accuracy',
+      evaluationMetricValue: 'Macro F1: 0.63 | Accuracy: 64.5%',
+      validationWindow: '90-Day Rolling Walk-Forward Split',
+      featureSetSummary: 'SMA-7/30 spread, 14d rolling volatility, 24h volume delta',
+    },
+  },
+};
+
+const VOLATILITY_LOOKUP: Record<string, number> = {
+  BTC: 38.4,
+  ETH: 46.2,
+  SOL: 64.8,
+  AVAX: 71.5,
+};
+
+export async function fetchMlPrediction(
+  symbol: string,
+  options?: { simulateUnavailable?: boolean }
+): Promise<MlPredictionResponse> {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      const upper = symbol.toUpperCase();
+      const coin = MARKET_ITEMS.find((c) => c.symbol === upper) || MARKET_ITEMS[0];
+      const fallbackMarketContext = {
+        spotPriceUsd: coin.price,
+        change24hPercent: coin.change24h,
+        volatility14dPercent: VOLATILITY_LOOKUP[coin.symbol] || 45.0,
+      };
+
+      if (options?.simulateUnavailable) {
+        resolve({
+          prediction: null,
+          unavailableReason:
+            'خدمة الاستنتاج التجريبي (ML Inference Endpoint) غير متاحة حالياً أو تجاوزت مهلة الاستجابة. يمكنك متابعة بيانات السوق الحية وتقرير مختبر البيانات الضخمة أدناه.',
+          fallbackMarketContext,
+        });
+        return;
+      }
+
+      resolve({
+        prediction: ML_PREDICTION_FIXTURES[coin.symbol] || ML_PREDICTION_FIXTURES.BTC,
+        unavailableReason: null,
+        fallbackMarketContext,
+      });
+    }, 300);
+  });
+}
+
+export async function fetchBigDataBenchmark(): Promise<BigDataBenchmarkReport> {
+  return {
+    title: 'Big Data Lab Benchmark: Raw CSV vs Columnar Parquet (PySpark)',
+    datasetDescription: 'Historical OHLCV & On-Chain Tick Archive (5,000,000 records)',
+    benchmarkedBy: 'Data & Analytics Lab (Nermeen)',
+    reportDateUtc: '2026-12-01 UTC',
+    rows: [
+      {
+        id: 'read_latency',
+        metricName: 'Full Dataset Scan & Load Time',
+        unit: 'Seconds (s)',
+        csvValue: 4.8,
+        parquetPySparkValue: 0.95,
+        labNote: 'Columnar pruning reduces I/O overhead on multi-million row scans',
+      },
+      {
+        id: 'agg_latency',
+        metricName: 'Rolling Window Aggregation Query',
+        unit: 'Seconds (s)',
+        csvValue: 3.2,
+        parquetPySparkValue: 0.62,
+        labNote: 'Vectorized execution and predicate pushdown in PySpark',
+      },
+      {
+        id: 'storage_size',
+        metricName: 'Compressed Disk Footprint',
+        unit: 'Megabytes (MB)',
+        csvValue: 420.0,
+        parquetPySparkValue: 98.5,
+        labNote: 'Snappy columnar compression vs uncompressed plain-text CSV',
+      },
+      {
+        id: 'peak_memory',
+        metricName: 'Peak Worker Memory Usage',
+        unit: 'Megabytes (MB)',
+        csvValue: 1150.0,
+        parquetPySparkValue: 340.0,
+        labNote: 'Partitioned batch reads avoid loading full raw text into RAM',
+      },
+    ],
+  };
 }

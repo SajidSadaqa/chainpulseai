@@ -21,6 +21,9 @@ export default function AppShell() {
           <NavLink to="/blockchain" className={({ isActive }) => `app-nav-link ${isActive ? 'active' : ''}`}>
             Blockchain Explorer
           </NavLink>
+          <NavLink to="/ml-lab" className={({ isActive }) => `app-nav-link ${isActive ? 'active' : ''}`}>
+            ML &amp; Big Data Lab
+          </NavLink>
           <NavLink to="/settings" className={({ isActive }) => `app-nav-link ${isActive ? 'active' : ''}`}>
             Settings
           </NavLink>
@@ -29,7 +32,7 @@ export default function AppShell() {
 
       <div className="app-main-wrapper">
         <div className="app-header">
-          <span style={{ fontWeight: 'bold', color: '#1a202c' }}>Blockchain Explorer &amp; Visual Analytics (Week 6)</span>
+          <span style={{ fontWeight: 'bold', color: '#1a202c' }}>ML Predictions &amp; Big Data Lab (Week 7)</span>
           <span style={{ color: '#4a5568', fontSize: '14px' }}>User: Amr</span>
         </div>
 
