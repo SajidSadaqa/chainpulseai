@@ -15,7 +15,8 @@ html, body {
 
 button:focus-visible,
 a:focus-visible,
-select:focus-visible {
+select:focus-visible,
+input:focus-visible {
   outline: 3px solid #dd6b20;
   outline-offset: 2px;
 }
@@ -38,7 +39,7 @@ select:focus-visible {
 .app-nav {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .app-nav-link {
@@ -117,5 +118,30 @@ select:focus-visible {
 
   .app-main {
     padding: 16px;
+  }
+}
+
+@media print {
+  body,
+  .app-layout,
+  .app-main-wrapper,
+  .app-main {
+    background-color: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: block !important;
+    width: 100% !important;
+  }
+
+  .app-sidebar,
+  .app-header,
+  .no-print {
+    display: none !important;
+  }
+
+  .print-report-sheet {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
   }
 }

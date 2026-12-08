@@ -24,6 +24,15 @@ export default function AppShell() {
           <NavLink to="/ml-lab" className={({ isActive }) => `app-nav-link ${isActive ? 'active' : ''}`}>
             ML &amp; Big Data Lab
           </NavLink>
+          <NavLink to="/analyst" className={({ isActive }) => `app-nav-link ${isActive ? 'active' : ''}`}>
+            AI Analyst
+          </NavLink>
+          <NavLink to="/reports" className={({ isActive }) => `app-nav-link ${isActive ? 'active' : ''}`}>
+            Brief Reports
+          </NavLink>
+          <NavLink to="/glossary" className={({ isActive }) => `app-nav-link ${isActive ? 'active' : ''}`}>
+            Glossary
+          </NavLink>
           <NavLink to="/settings" className={({ isActive }) => `app-nav-link ${isActive ? 'active' : ''}`}>
             Settings
           </NavLink>
@@ -32,7 +41,7 @@ export default function AppShell() {
 
       <div className="app-main-wrapper">
         <div className="app-header">
-          <span style={{ fontWeight: 'bold', color: '#1a202c' }}>ML Predictions &amp; Big Data Lab (Week 7)</span>
+          <span style={{ fontWeight: 'bold', color: '#1a202c' }}>AI Analyst, Reports &amp; Glossary (Week 8)</span>
           <span style={{ color: '#4a5568', fontSize: '14px' }}>User: Amr</span>
         </div>
 

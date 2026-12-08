@@ -607,3 +607,409 @@ export async function fetchBigDataBenchmark(): Promise<BigDataBenchmarkReport> {
     ],
   };
 }
+
+// ============================================================================
+// WEEK 8: Grounded AI Analyst, Executive Brief Reports & Bilingual Glossary
+// ============================================================================
+
+export interface SupportingMetric {
+  id: string;
+  label: string;
+  value: string;
+  unit: string;
+  period: string;
+  source: string;
+}
+
+export interface AiAnalystAnswer {
+  question: string;
+  status: 'SUPPORTED' | 'UNSUPPORTED';
+  answerTitle: string;
+  summaryText: string;
+  analysisPeriod: string;
+  generatedAtUtc: string;
+  pipelineSource: string;
+  supportingMetrics: SupportingMetric[];
+  unsupportedReason?: string;
+}
+
+export interface AiAnalystResponse {
+  result: AiAnalystAnswer | null;
+  apiError: string | null;
+}
+
+export const SUGGESTED_ANALYST_QUESTIONS: string[] = [
+  'Why is Bitcoin showing upward momentum over the last 24 hours?',
+  'Which tracked asset has the highest 14-day volatility right now?',
+  'How does Parquet with PySpark compare to CSV in the Big Data Lab?',
+  'What is Ethereum current network fee rate and latest block height?',
+];
+
+export const UNSUPPORTED_QUESTION_SAMPLE =
+  'What will Bitcoin exact price be next month and should I buy now?';
+
+export async function askChainPulseAnalyst(
+  rawQuestion: string,
+  options?: { simulateApiError?: boolean }
+): Promise<AiAnalystResponse> {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      const nowUtc = new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+
+      if (options?.simulateApiError) {
+        resolve({
+          result: null,
+          apiError:
+            'فشل الاتصال بخط أنابيب التحليل في الخادم (Server Fact Pipeline HTTP 503). الواجهة لا تولّد إجابات من تلقاء نفسها عند انقطاع المصدر.',
+        });
+        return;
+      }
+
+      const q = rawQuestion.trim();
+      const lower = q.toLowerCase();
+
+      if (!q) {
+        resolve({
+          result: {
+            question: '(Empty Query)',
+            status: 'UNSUPPORTED',
+            answerTitle: 'Empty Question Provided',
+            summaryText: 'يرجى كتابة سؤال أو اختيار أحد الأسئلة المقترحة المرتبطة ببيانات المنصة.',
+            analysisPeriod: 'N/A',
+            generatedAtUtc: nowUtc,
+            pipelineSource: 'Server-Side Fact Pipeline (Mahmoud API v1)',
+            supportingMetrics: [],
+            unsupportedReason: 'No query text submitted to the fact pipeline.',
+          },
+          apiError: null,
+        });
+        return;
+      }
+
+      // 1. BTC momentum / price / SMA question
+      if (lower.includes('bitcoin') || lower.includes('btc') || lower.includes('momentum') || lower.includes('upward')) {
+        if (lower.includes('next month') || lower.includes('guarantee') || lower.includes('should i buy') || lower.includes('predict exact')) {
+          resolve({
+            result: {
+              question: q,
+              status: 'UNSUPPORTED',
+              answerTitle: 'Unsupported Query — Out of Verified Fact Scope',
+              summaryText:
+                'لا يمكن لنظام التحليل توقع الأسعار المستقبلية الدقيقة أو تقديم توصيات شراء/بيع. يقتصر التحليل على تلخيص القياسات التاريخية والحالية الموثقة فقط.',
+              analysisPeriod: 'Historical & Live Telemetry Window Only',
+              generatedAtUtc: nowUtc,
+              pipelineSource: 'Server-Side Fact Pipeline (Mahmoud API v1 — Guardrail Active)',
+              supportingMetrics: [],
+              unsupportedReason:
+                'Future price guarantees and financial advice are blocked by server prompt/fact boundaries.',
+            },
+            apiError: null,
+          });
+          return;
+        }
+
+        resolve({
+          result: {
+            question: q,
+            status: 'SUPPORTED',
+            answerTitle: 'Bitcoin (BTC) Short-Term Trend & Moving Average Summary',
+            summaryText:
+              'خلال نافذة الـ 24 ساعة الماضية، ارتفع سعر البيتكوين الفوري بنسبة +2.5% ليصل إلى $64,250 مع بقائه أعلى من المتوسط المتحرك لـ 7 أيام ($63,400) والمتوسط لـ 30 يوماً ($61,150)، مما يعكس زخماً إيجابياً مدعوماً بحجم تداول يومي يبلغ $34.50B.',
+            analysisPeriod: '24h Spot Window & 30-Day Daily Close Window',
+            generatedAtUtc: nowUtc,
+            pipelineSource: 'Server-Side Fact Pipeline (Market & Analytics Endpoints)',
+            supportingMetrics: [
+              { id: 'btc-spot', label: 'BTC Spot Price', value: '$64,250.00', unit: 'USD ($)', period: 'Live Snapshot', source: 'Market Endpoint' },
+              { id: 'btc-24h', label: '24h Price Change', value: '+2.50%', unit: 'Percentage (%)', period: '24h Window', source: 'Market Endpoint' },
+              { id: 'btc-sma7', label: '7-Day Moving Average (SMA-7)', value: '$63,400.00', unit: 'USD ($)', period: '7-Day Rolling', source: 'Analytics Endpoint' },
+              { id: 'btc-vol', label: '24h Trading Volume', value: '$34.50B', unit: 'Billions USD', period: '24h Window', source: 'Market Endpoint' },
+            ],
+          },
+          apiError: null,
+        });
+        return;
+      }
+
+      // 2. Volatility question
+      if (lower.includes('volatility') || lower.includes('volatile') || lower.includes('risk') || lower.includes('avax') || lower.includes('sol')) {
+        resolve({
+          result: {
+            question: q,
+            status: 'SUPPORTED',
+            answerTitle: '14-Day Annualized Volatility Comparison Across Assets',
+            summaryText:
+              'تُسجل عملة Avalanche (AVAX) أعلى تذبذب سعري سنوي خلال نافذة الـ 14 يوماً بنسبة 71.5%، تليها Solana (SOL) بنسبة 64.8%، بينما يُظهر Bitcoin (BTC) أقل تذبذب نسبي بين الأصول المتابعة عند 38.4%.',
+            analysisPeriod: '14-Day Rolling Window',
+            generatedAtUtc: nowUtc,
+            pipelineSource: 'Server-Side Fact Pipeline (Analytics Endpoint)',
+            supportingMetrics: [
+              { id: 'vol-avax', label: 'AVAX Annualized Volatility', value: '71.5%', unit: 'Percentage (%)', period: '14-Day Rolling', source: 'Analytics Endpoint' },
+              { id: 'vol-sol', label: 'SOL Annualized Volatility', value: '64.8%', unit: 'Percentage (%)', period: '14-Day Rolling', source: 'Analytics Endpoint' },
+              { id: 'vol-eth', label: 'ETH Annualized Volatility', value: '46.2%', unit: 'Percentage (%)', period: '14-Day Rolling', source: 'Analytics Endpoint' },
+              { id: 'vol-btc', label: 'BTC Annualized Volatility', value: '38.4%', unit: 'Percentage (%)', period: '14-Day Rolling', source: 'Analytics Endpoint' },
+            ],
+          },
+          apiError: null,
+        });
+        return;
+      }
+
+      // 3. Big Data Lab Parquet vs CSV question
+      if (lower.includes('parquet') || lower.includes('pyspark') || lower.includes('csv') || lower.includes('big data') || lower.includes('lab')) {
+        resolve({
+          result: {
+            question: q,
+            status: 'SUPPORTED',
+            answerTitle: 'Big Data Lab Storage & Scan Performance Summary',
+            summaryText:
+              'وفق نتائج اختبارات مختبر البيانات الضخمة على أرشيف يضم 5 ملايين سجل، خفّض تنسيق Parquet مع PySpark زمن مسح البيانات الكامل من 4.8 ثوانٍ إلى 0.95 ثانية، وقلّص مساحة التخزين على القرص من 420.0 MB إلى 98.5 MB.',
+            analysisPeriod: 'Lab Benchmark Run (2026-12-01 UTC — 5M Records)',
+            generatedAtUtc: nowUtc,
+            pipelineSource: 'Server-Side Fact Pipeline (Big Data Lab Report)',
+            supportingMetrics: [
+              { id: 'bd-scan-csv', label: 'CSV Full Scan Time', value: '4.80 s', unit: 'Seconds (s)', period: '5M Records Run', source: 'Big Data Lab' },
+              { id: 'bd-scan-pq', label: 'Parquet/PySpark Scan Time', value: '0.95 s', unit: 'Seconds (s)', period: '5M Records Run', source: 'Big Data Lab' },
+              { id: 'bd-disk-csv', label: 'CSV Disk Footprint', value: '420.0 MB', unit: 'Megabytes (MB)', period: '5M Records Run', source: 'Big Data Lab' },
+              { id: 'bd-disk-pq', label: 'Parquet Disk Footprint', value: '98.5 MB', unit: 'Megabytes (MB)', period: '5M Records Run', source: 'Big Data Lab' },
+            ],
+          },
+          apiError: null,
+        });
+        return;
+      }
+
+      // 4. Ethereum network / fee / block question
+      if (lower.includes('ethereum') || lower.includes('eth') || lower.includes('fee') || lower.includes('block') || lower.includes('gwei')) {
+        resolve({
+          result: {
+            question: q,
+            status: 'SUPPORTED',
+            answerTitle: 'Ethereum Mainnet Telemetry & Fee Summary',
+            summaryText:
+              'تعمل شبكة Ethereum Mainnet حالياً عند البلوك رقم #21,264,927 بمعدل رسوم أساسية يبلغ 18.4 Gwei وسرعة معالجة 15.4 معاملة في الثانية، بينما يتداول سعر ETH عند $3,450.50 بانخفاض -1.2% خلال 24 ساعة.',
+            analysisPeriod: 'Live Mainnet Telemetry & 24h Market Window',
+            generatedAtUtc: nowUtc,
+            pipelineSource: 'Server-Side Fact Pipeline (Blockchain & Market Endpoints)',
+            supportingMetrics: [
+              { id: 'eth-block', label: 'ETH Latest Block', value: '#21,264,927', unit: 'Block Height', period: 'Live Telemetry', source: 'Blockchain Explorer' },
+              { id: 'eth-fee', label: 'Base Network Fee', value: '18.4 Gwei', unit: 'Gwei', period: 'Live Telemetry', source: 'Blockchain Explorer' },
+              { id: 'eth-tps', label: 'Network Throughput', value: '15.4 tx/sec', unit: 'tx/sec', period: 'Live Telemetry', source: 'Blockchain Explorer' },
+              { id: 'eth-price', label: 'ETH Spot Price', value: '$3,450.50', unit: 'USD ($)', period: '24h Window', source: 'Market Endpoint' },
+            ],
+          },
+          apiError: null,
+        });
+        return;
+      }
+
+      // Default: Unsupported question outside verified metrics
+      resolve({
+        result: {
+          question: q,
+          status: 'UNSUPPORTED',
+          answerTitle: 'Unsupported Question — Outside Grounded Dataset',
+          summaryText:
+            'هذا السؤال خارج نطاق البيانات الموثقة المتوفرة حالياً في خادم المنصة. حفاظاً على الدقة، لا يقوم النظام باختراع أرقام أو استنتاجات غير مدعومة.',
+          analysisPeriod: 'No Matching Telemetry Window',
+          generatedAtUtc: nowUtc,
+          pipelineSource: 'Server-Side Fact Pipeline (Mahmoud API v1 — Guardrail Active)',
+          supportingMetrics: [],
+          unsupportedReason:
+            'Query does not map to verified Market, Analytics, Blockchain, or Big Data Lab metrics.',
+        },
+        apiError: null,
+      });
+    }, 300);
+  });
+}
+
+export type BriefFrequency = 'DAILY' | 'WEEKLY';
+
+export interface ExecutiveBriefReport {
+  frequency: BriefFrequency;
+  reportId: string;
+  title: string;
+  periodCovered: string;
+  generatedAtUtc: string;
+  preparedBy: string;
+  executiveSummary: string;
+  keyMetrics: { label: string; value: string; unit: string; period: string; delta: string }[];
+  highlights: { section: string; detail: string }[];
+  methodologyNote: string;
+}
+
+export async function fetchExecutiveBrief(frequency: BriefFrequency): Promise<ExecutiveBriefReport> {
+  const generatedAtUtc = new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+
+  if (frequency === 'WEEKLY') {
+    return {
+      frequency: 'WEEKLY',
+      reportId: 'CP-BRIEF-W49-2026',
+      title: 'ChainPulse AI — Weekly Market, Blockchain & Lab Brief',
+      periodCovered: '7-Day Rolling Window (2026-12-01 to 2026-12-08 UTC)',
+      generatedAtUtc,
+      preparedBy: 'ChainPulse AI Automated Reporting Pipeline',
+      executiveSummary:
+        'سجلت أسواق العملات الرقمية الرئيسية أداءً إيجابياً خلال الأسبوع بقيادة Solana (+13.92% / 7D) وBitcoin (+6.00% / 7D)، مع استقرار رسوم شبكة Ethereum عند 18.4 Gwei وتفوق معالجة Parquet/PySpark في تقليص زمن الاستعلامات بنسبة تتجاوز 80% مقارنة بملفات CSV.',
+      keyMetrics: [
+        { label: 'Total Crypto Market Cap', value: '$2.34T', unit: 'USD ($)', period: 'End of 7D Window', delta: '+4.10%' },
+        { label: 'BTC 7-Day Return', value: '$64,250.00', unit: 'USD ($)', period: '7D Window', delta: '+6.00%' },
+        { label: 'SOL 7-Day Return', value: '$145.80', unit: 'USD ($)', period: '7D Window', delta: '+13.92%' },
+        { label: 'Parquet vs CSV Scan Speedup', value: '0.95s vs 4.80s', unit: 'Seconds (s)', period: '5M Records Lab Run', delta: '-80.2% Latency' },
+      ],
+      highlights: [
+        {
+          section: '1. Market Trend & Moving Averages',
+          detail: 'يتداول BTC فوق متوسطه المتحرك لـ 7 أيام ($63,400) ولـ 30 يوماً ($61,150)، مع بقاء هيمنة البيتكوين عند 54.1% من إجمالي القيمة السوقية.',
+        },
+        {
+          section: '2. Volatility & Cross-Asset Correlation',
+          detail: 'أظهرت مصفوفة الارتباط لـ 30 يوماً ارتباطاً قوياً بين BTC وETH (r = 0.86)، بينما سجلت AVAX أعلى تذبذب سنوي لـ 14 يوماً عند 71.5%.',
+        },
+        {
+          section: '3. Public Blockchain Telemetry',
+          detail: 'بلغ ارتفاع البلوك في Ethereum #21,264,927 بمتوسط رسوم 18.4 Gwei، وفي Bitcoin #871,938 بمتوسط رسوم 14.2 sat/vB.',
+        },
+        {
+          section: '4. Experimental ML Regime Note',
+          detail: 'يشير النموذج التجريبي (v0.4.2-exp) إلى تصنيف UP لعملة BTC بدرجة ترجيح 72% (إشارة إحصائية تجريبية وليست نصيحة استثمارية).',
+        },
+      ],
+      methodologyNote:
+        'جميع الأرقام مستمدة حصرياً من نقاط النهاية الموثقة في المنصة (Market, Analytics, Blockchain Explorer, Big Data Lab) دون أي توليد تخميني.',
+    };
+  }
+
+  return {
+    frequency: 'DAILY',
+    reportId: 'CP-BRIEF-D20261208',
+    title: 'ChainPulse AI — Daily Market & Telemetry Brief',
+    periodCovered: '24-Hour Rolling Window (Ending 2026-12-08 UTC)',
+    generatedAtUtc,
+    preparedBy: 'ChainPulse AI Automated Reporting Pipeline',
+    executiveSummary:
+      'ارتفع إجمالي القيمة السوقية للعملات الرقمية بنسبة +1.85% خلال آخر 24 ساعة ليصل إلى $2.34T بحجم تداول يومي $84.2B. تصدرت Solana قائمة الرابحين بنسبة +5.80%، تلاها Bitcoin بنسبة +2.50%، فيما تراجعت Ethereum بشكل طفيف بنسبة -1.20%.',
+    keyMetrics: [
+      { label: 'Total Market Cap', value: '$2.34T', unit: 'USD ($)', period: '24h Window', delta: '+1.85%' },
+      { label: '24h Trading Volume', value: '$84.2B', unit: 'USD ($)', period: '24h Window', delta: '+6.40%' },
+      { label: 'Top 24h Gainer (SOL)', value: '$145.80', unit: 'USD ($)', period: '24h Window', delta: '+5.80%' },
+      { label: 'ETH Base Network Fee', value: '18.4 Gwei', unit: 'Gwei', period: 'Live Telemetry', delta: 'Normal Load' },
+    ],
+    highlights: [
+      {
+        section: '1. Spot Market Movers (24h)',
+        detail: 'حققت SOL أعلى مكاسب يومية (+5.8% إلى $145.80) وBTC (+2.5% إلى $64,250)، بينما سجلت AVAX (-2.4%) وETH (-1.2%) تراجعاً محدوداً.',
+      },
+      {
+        section: '2. Risk & Volatility Snapshot',
+        detail: 'استقر مؤشر التذبذب العام عند 42.8 نقطة (-1.15% خلال 24 ساعة)، مع بقاء التذبذب المحقق لـ 14 يوماً لعملة BTC عند 38.4%.',
+      },
+      {
+        section: '3. Data Freshness & Pipeline Health',
+        detail: 'جميع تدفقات البيانات المباشرة نشطة ومحدثة ضمن نافذة أقل من 5 دقائق دون تسجيل أي انقطاع في المزود.',
+      },
+    ],
+    methodologyNote:
+      'تقرير يومي موجز مبني على بيانات السوق والبلوكتشين المباشرة ومصمم للعرض على الشاشة والطباعة المباشرة (Print Preview).',
+  };
+}
+
+export interface GlossaryEntry {
+  id: string;
+  termEn: string;
+  termAr: string;
+  category: 'Market & Risk' | 'Technical & Analytics' | 'Blockchain' | 'ML & Big Data';
+  definitionEn: string;
+  meaningAr: string;
+}
+
+export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
+  {
+    id: 'mcap',
+    termEn: 'Market Capitalization (Market Cap)',
+    termAr: 'القيمة السوقية الإجمالية',
+    category: 'Market & Risk',
+    definitionEn: 'Total market value of a cryptocurrency circulating supply, calculated as current price multiplied by circulating coins.',
+    meaningAr: 'إجمالي القيمة السوقية للعملة الرقمية، وتُحسب بضرب السعر الحالي في عدد العملات المتداولة في السوق.',
+  },
+  {
+    id: 'volatility',
+    termEn: 'Annualized Rolling Volatility',
+    termAr: 'التذبذب السعري السنوي المتحرك',
+    category: 'Market & Risk',
+    definitionEn: 'Statistical measure of price dispersion over a rolling window (e.g., 14 days), scaled to an annual percentage.',
+    meaningAr: 'مقياس إحصائي لمدى حدة تقلب سعر الأصل صعوداً وهبوطاً خلال نافذة زمنية محددة (مثل 14 يوماً) معبّراً عنه كنسبة مئوية سنوية.',
+  },
+  {
+    id: 'sma',
+    termEn: 'Simple Moving Average (SMA)',
+    termAr: 'المتوسط المتحرك البسيط',
+    category: 'Technical & Analytics',
+    definitionEn: 'Unweighted mean of closing prices over a fixed number of past periods (such as 7 days or 30 days) used to smooth short-term noise.',
+    meaningAr: 'متوسط أسعار الإغلاق خلال فترة زمنية محددة (مثل 7 أو 30 يوماً) لتوضيح الاتجاه العام للسوق وتقليل الضوضاء اللحظية.',
+  },
+  {
+    id: 'correlation',
+    termEn: 'Pearson Correlation Coefficient (r)',
+    termAr: 'معامل ارتباط بيرسون',
+    category: 'Technical & Analytics',
+    definitionEn: 'Metric ranging from -1.0 to +1.0 measuring how closely two assets move together in daily returns.',
+    meaningAr: 'مقياس يتراوح بين -1.0 و +1.0 يوضح درجة تحرك عملتين معاً؛ القيمة القريبة من +1 تعني تحركهما في نفس الاتجاه غالباً.',
+  },
+  {
+    id: 'stale-data',
+    termEn: 'Stale Data Indicator (>5m)',
+    termAr: 'مؤشر البيانات القديمة أو المتأخرة',
+    category: 'Technical & Analytics',
+    definitionEn: 'Freshness warning triggered when displayed market telemetry has not been refreshed within the 5-minute threshold.',
+    meaningAr: 'تنبيه بصري يظهر عندما يتجاوز عمر البيانات المعروضة 5 دقائق دون تحديث جديد من الخادم.',
+  },
+  {
+    id: 'tx-hash',
+    termEn: 'Transaction Hash (TxID)',
+    termAr: 'معرّف المعاملة الرقمي (الهاش)',
+    category: 'Blockchain',
+    definitionEn: 'Unique cryptographic identifier generated for every verified transaction recorded on a public blockchain.',
+    meaningAr: 'بصمة رقمية فريدة تُنشأ لكل معاملة على البلوكتشين وتُستخدم لتتبع حالتها وتفاصيلها في المستكشف العام.',
+  },
+  {
+    id: 'block-height',
+    termEn: 'Block Height',
+    termAr: 'رقم أو ارتفاع البلوك',
+    category: 'Blockchain',
+    definitionEn: 'Sequential number indicating the exact position of a block in the blockchain ledger since the genesis block.',
+    meaningAr: 'الرقم التسلسلي للكتلة (البلوك) داخل سلسلة البلوكتشين، ويُستخدم لتحديد وقت تأكيد المعاملة وعدد التأكيدات اللاحقة.',
+  },
+  {
+    id: 'gwei',
+    termEn: 'Gwei (Gas Price Unit)',
+    termAr: 'جوي (وحدة تسعير رسوم إيثيريوم)',
+    category: 'Blockchain',
+    definitionEn: 'Denomination of Ether (1 Gwei = 10^-9 ETH) used to express transaction gas fees on the Ethereum network.',
+    meaningAr: 'وحدة قياس صغيرة من عملة الإيثيريوم تُستخدم لحساب تكلفة تنفيذ المعاملات (رسوم الغاز) على شبكة إيثيريوم.',
+  },
+  {
+    id: 'regime-ml',
+    termEn: 'Market Regime Classification (UP / SIDEWAYS / DOWN)',
+    termAr: 'تصنيف حالة واتجاه السوق بالذكاء الاصطناعي',
+    category: 'ML & Big Data',
+    definitionEn: 'Experimental machine learning output categorizing short-term market behavior into directional or sideways regimes with probability scores.',
+    meaningAr: 'مخرج تجريبي لنموذج التعلم الآلي يصنف سلوك السوق قصير المدى إلى صاعد أو عرضي أو هابط مع نسب ترجيح احتمالية.',
+  },
+  {
+    id: 'confidence-score',
+    termEn: 'Model Confidence Score',
+    termAr: 'درجة ثقة أو ترجيح النموذج',
+    category: 'ML & Big Data',
+    definitionEn: 'Estimated probability assigned by a classifier to its top predicted class; it is not a guarantee of future price movement.',
+    meaningAr: 'نسبة الاحتمال التي يمنحها النموذج للفئة الأعلى ترجيحاً بناءً على البيانات التاريخية، ولا تعني ضمان تحقق الحركة فعلياً.',
+  },
+  {
+    id: 'parquet',
+    termEn: 'Apache Parquet (Columnar Storage)',
+    termAr: 'تنسيق باركيه للتخزين العمودي',
+    category: 'ML & Big Data',
+    definitionEn: 'Compressed, column-oriented data file format optimized for fast analytical queries and lower disk/memory footprint in PySpark.',
+    meaningAr: 'تنسيق ملفات بيانات مضغوط يخزن البيانات بشكل عمودي لتسريع التحليلات الضخمة وتقليل استهلاك الذاكرة ومساحة التخزين مقارنة بـ CSV.',
+  },
+];
