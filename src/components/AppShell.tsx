@@ -33,6 +33,9 @@ export default function AppShell() {
           <NavLink to="/glossary" className={({ isActive }) => `app-nav-link ${isActive ? 'active' : ''}`}>
             Glossary
           </NavLink>
+          <NavLink to="/content-studio" className={({ isActive }) => `app-nav-link ${isActive ? 'active' : ''}`}>
+            Content &amp; GPU Studio
+          </NavLink>
           <NavLink to="/settings" className={({ isActive }) => `app-nav-link ${isActive ? 'active' : ''}`}>
             Settings
           </NavLink>
@@ -41,7 +44,7 @@ export default function AppShell() {
 
       <div className="app-main-wrapper">
         <div className="app-header">
-          <span style={{ fontWeight: 'bold', color: '#1a202c' }}>AI Analyst, Reports &amp; Glossary (Week 8)</span>
+          <span style={{ fontWeight: 'bold', color: '#1a202c' }}>Content Studio, Video Recap &amp; Cloud GPU (Week 9)</span>
           <span style={{ color: '#4a5568', fontSize: '14px' }}>User: Amr</span>
         </div>
 

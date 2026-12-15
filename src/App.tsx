@@ -7,6 +7,7 @@ import { MlLabPage } from './pages/MlLabPage';
 import { AiAnalystPage } from './pages/AiAnalystPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { GlossaryPage } from './pages/GlossaryPage';
+import { ContentStudioPage } from './pages/ContentStudioPage';
 
 export default function App() {
   return (
@@ -21,6 +22,7 @@ export default function App() {
           <Route path="analyst" element={<AiAnalystPage />} />
           <Route path="reports" element={<ReportsPage />} />
           <Route path="glossary" element={<GlossaryPage />} />
+          <Route path="content-studio" element={<ContentStudioPage />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>
       </Routes>
